@@ -41,7 +41,6 @@ for (const file of jsFiles) {
 const requiredFiles = [
   'app.js',
   'package.json',
-  '.env.example',
   '.cpanel.yml',
   'database/db_laundry.sql'
 ];

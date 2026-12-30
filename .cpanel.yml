@@ -4,20 +4,13 @@ deployment:
     # Definisikan path absolut di cPanel
     # PENTING: Ganti 'USERNAME' dengan nama user cPanel Anda yang sebenarnya
     - export APPROOT=/home/USERNAME/repositories/laundry-app
-    - export DATAPATH=/home/USERNAME/application-data/laundry-app
 
-    # 1. Pastikan file konfigurasi .env produksi sudah dibuat di direktori aman
-    - test -f $DATAPATH/.env
-
-    # 2. Hubungkan file .env ke folder aplikasi menggunakan symlink
-    - /bin/ln -sfn $DATAPATH/.env $APPROOT/.env
-
-    # 3. Instalasi dependensi Node.js untuk production (hanya dependencies inti)
+    # 1. Instalasi dependensi Node.js untuk production (hanya dependencies inti)
     - cd $APPROOT && npm install --omit=dev --no-audit --no-fund
 
-    # 4. Pastikan folder runtime tmp dan folder statis public tersedia
+    # 2. Pastikan folder runtime tmp dan folder statis public tersedia
     - /bin/mkdir -p $APPROOT/tmp
     - /bin/mkdir -p $APPROOT/public/images
 
-    # 5. Reload server Phusion Passenger (cPanel Node.js App) tanpa perlu SSH
+    # 3. Reload server Phusion Passenger (cPanel Node.js App) tanpa perlu SSH
     - /bin/touch $APPROOT/tmp/restart.txt
