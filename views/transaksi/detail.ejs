@@ -1,0 +1,162 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h4 class="fw-bold mb-1">Detail Transaksi <%= transaksi.kode_transaksi %></h4>
+    <p class="text-muted small mb-0">Informasi lengkap pesanan cucian dan status pembayaran</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/transaksi/invoice/<%= transaksi.id %>" target="_blank" class="btn btn-outline-secondary">
+      <i class="bi bi-printer me-1"></i> Cetak Nota / Struk
+    </a>
+    <a href="/transaksi" class="btn btn-light">
+      <i class="bi bi-arrow-left me-1"></i> Kembali
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Kolom Kiri: Detail Order & Pelanggan -->
+  <div class="col-12 col-lg-8">
+    <!-- Card Info Pesanan & Pelanggan -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-bold text-dark"><i class="bi bi-person-badge me-2 text-primary"></i> Data Pelanggan & Layanan</span>
+        <span class="badge bg-light text-dark border">ID: #<%= transaksi.id %></span>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <small class="text-muted d-block mb-1">Nama Pelanggan:</small>
+            <div class="fs-6 fw-bold text-dark"><%= transaksi.nama_pelanggan %></div>
+            <a href="https://wa.me/<%= transaksi.no_hp.replace(/^0/, '62').replace(/[^0-9]/g, '') %>" target="_blank" class="text-success small text-decoration-none fw-medium">
+              <i class="bi bi-whatsapp me-1"></i> <%= transaksi.no_hp %>
+            </a>
+          </div>
+          <div class="col-12 col-sm-6">
+            <small class="text-muted d-block mb-1">Alamat Pelanggan:</small>
+            <div class="text-dark small"><%= transaksi.alamat || '-' %></div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <small class="text-muted d-block mb-1">Paket Layanan:</small>
+            <div class="fs-6 fw-bold text-primary"><%= transaksi.nama_layanan %></div>
+            <small class="text-muted">Tarif: <%= formatRupiah(transaksi.harga_per_kg) %> / kg</small>
+          </div>
+          <div class="col-12 col-sm-6">
+            <small class="text-muted d-block mb-1">Berat Cucian:</small>
+            <div class="fs-6 fw-bold text-dark"><%= transaksi.berat %> Kilogram</div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <small class="text-muted d-block mb-1">Tanggal Masuk Cucian:</small>
+            <div class="text-dark fw-medium"><i class="bi bi-calendar-check me-1 text-primary"></i> <%= formatTanggal(transaksi.tanggal_masuk) %></div>
+          </div>
+          <div class="col-12 col-sm-6">
+            <small class="text-muted d-block mb-1">Estimasi Selesai:</small>
+            <div class="text-dark fw-medium"><i class="bi bi-clock-history me-1 text-warning"></i> <%= formatTanggal(transaksi.tanggal_estimasi) %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update Status Laundry Form -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent py-3">
+        <span class="fw-bold text-dark"><i class="bi bi-arrow-repeat me-2 text-primary"></i> Perbarui Status Pengerjaan Laundry</span>
+      </div>
+      <div class="card-body p-4">
+        <form action="/transaksi/status/<%= transaksi.id %>" method="POST" class="row g-3 align-items-center">
+          <input type="hidden" name="redirect_to" value="detail">
+          
+          <div class="col-12 col-sm-8">
+            <label for="status_laundry" class="form-label">Status Saat Ini: 
+              <strong><%= transaksi.status_laundry %></strong>
+            </label>
+            <select name="status_laundry" id="status_laundry" class="form-select">
+              <option value="Menunggu" <%= transaksi.status_laundry === 'Menunggu' ? 'selected' : '' %>>Menunggu (Belum dikerjakan)</option>
+              <option value="Diproses" <%= transaksi.status_laundry === 'Diproses' ? 'selected' : '' %>>Diproses (Sedang dicuci/disetrika)</option>
+              <option value="Selesai" <%= transaksi.status_laundry === 'Selesai' ? 'selected' : '' %>>Selesai (Siap diambil)</option>
+              <option value="Sudah Diambil" <%= transaksi.status_laundry === 'Sudah Diambil' ? 'selected' : '' %>>Sudah Diambil (Cucian selesai diserahkan)</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-sm-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-check2-circle me-1"></i> Update Status
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kolom Kanan: Status Pembayaran & Tagihan -->
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent py-3">
+        <span class="fw-bold text-dark"><i class="bi bi-cash-stack me-2 text-primary"></i> Status Pembayaran</span>
+      </div>
+      <div class="card-body p-4">
+        <!-- Status Badge -->
+        <div class="text-center mb-4">
+          <% if (transaksi.status_pembayaran === 'Lunas') { %>
+            <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle">
+              <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-1"></i>
+              <span class="fs-5 fw-bold text-success">LUNAS</span>
+            </div>
+          <% } else { %>
+            <div class="p-3 bg-danger-subtle rounded-3 border border-danger-subtle">
+              <i class="bi bi-exclamation-circle-fill text-danger fs-1 d-block mb-1"></i>
+              <span class="fs-5 fw-bold text-danger">BELUM LUNAS</span>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Breakdown Total Biaya -->
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Total Tagihan:</span>
+          <span class="fw-bold fs-5 text-dark"><%= formatRupiah(transaksi.total_harga) %></span>
+        </div>
+
+        <% if (pembayaran) { %>
+          <div class="d-flex justify-content-between mb-2 text-muted small">
+            <span>Uang Diterima:</span>
+            <span class="fw-semibold text-dark"><%= formatRupiah(pembayaran.total_bayar) %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 text-muted small">
+            <span>Kembalian:</span>
+            <span class="fw-semibold text-success"><%= formatRupiah(pembayaran.kembalian) %></span>
+          </div>
+          <div class="d-flex justify-content-between mb-3 text-muted small">
+            <span>Waktu Bayar:</span>
+            <span><%= formatTanggal(pembayaran.tanggal_bayar) %></span>
+          </div>
+        <% } %>
+
+        <hr>
+
+        <!-- Tombol Aksi Pembayaran -->
+        <% if (transaksi.status_pembayaran !== 'Lunas') { %>
+          <a href="/pembayaran/bayar/<%= transaksi.id %>" class="btn btn-success w-100 py-2 fw-semibold mb-2">
+            <i class="bi bi-cash-coin me-1"></i> Proses Pembayaran Sekarang
+          </a>
+        <% } else { %>
+          <a href="/transaksi/invoice/<%= transaksi.id %>" target="_blank" class="btn btn-outline-primary w-100 py-2 fw-semibold mb-2">
+            <i class="bi bi-printer me-1"></i> Cetak Struk Bukti Bayar
+          </a>
+        <% } %>
+
+        <button 
+          type="button" 
+          class="btn btn-outline-danger w-100 btn-sm"
+          onclick="confirmDelete('/transaksi/hapus/<%= transaksi.id %>', 'Transaksi <%= transaksi.kode_transaksi %>')"
+        >
+          <i class="bi bi-trash-fill me-1"></i> Hapus Transaksi Ini
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

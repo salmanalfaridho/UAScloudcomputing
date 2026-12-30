@@ -1,0 +1,310 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-10">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-1">Buat Transaksi Laundry Baru</h4>
+        <p class="text-muted small mb-0">Input data pesanan cucian pelanggan dengan kalkulasi otomatis</p>
+      </div>
+      <a href="/transaksi" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+      </a>
+    </div>
+
+    <% if (pelangganList.length === 0 || layananList.length === 0) { %>
+      <div class="alert alert-warning border-0 shadow-sm p-4 text-center">
+        <i class="bi bi-exclamation-triangle-fill fs-2 text-warning d-block mb-2"></i>
+        <h5 class="fw-bold">Data Master Belum Lengkap</h5>
+        <p class="text-muted mb-3">
+          <% if (pelangganList.length === 0 && layananList.length === 0) { %>
+            Harap tambahkan data pelanggan dan layanan laundry terlebih dahulu sebelum membuat transaksi.
+          <% } else if (pelangganList.length === 0) { %>
+            Belum ada data pelanggan terdaftar. Tambahkan data pelanggan baru terlebih dahulu.
+          <% } else { %>
+            Belum ada paket layanan laundry terdaftar. Tambahkan data layanan terlebih dahulu.
+          <% } %>
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <% if (pelangganList.length === 0) { %>
+            <a href="/pelanggan/tambah" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i> Tambah Pelanggan</a>
+          <% } %>
+          <% if (layananList.length === 0) { %>
+            <a href="/layanan/tambah" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Tambah Layanan</a>
+          <% } %>
+        </div>
+      </div>
+    <% } else { %>
+      <form action="/transaksi/tambah" method="POST" id="formTransaksi">
+        <div class="row g-4">
+          <!-- Kolom Kiri: Data Utama Transaksi -->
+          <div class="col-12 col-md-7">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-header bg-transparent py-3">
+                <span class="fw-bold text-dark"><i class="bi bi-file-earmark-text me-2 text-primary"></i> Rincian Pesanan Laundry</span>
+              </div>
+              <div class="card-body p-4">
+                <!-- Kode Transaksi (Readonly / Auto Generated) -->
+                <div class="mb-3">
+                  <label for="kode_transaksi" class="form-label">Kode Transaksi</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-upc"></i></span>
+                    <input 
+                      type="text" 
+                      class="form-control bg-light fw-bold text-primary" 
+                      id="kode_transaksi" 
+                      name="kode_transaksi" 
+                      value="<%= kodeOtomatis %>" 
+                      readonly
+                    >
+                  </div>
+                  <div class="form-text">Kode unik otomatis digenerate oleh sistem.</div>
+                </div>
+
+                <!-- Pilih Pelanggan -->
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="pelanggan_id" class="form-label mb-0">Pilih Pelanggan <span class="text-danger">*</span></label>
+                    <a href="/pelanggan/tambah" target="_blank" class="small text-decoration-none">+ Pelanggan Baru</a>
+                  </div>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                    <select class="form-select" id="pelanggan_id" name="pelanggan_id" required>
+                      <option value="">-- Pilih Nama Pelanggan --</option>
+                      <% pelangganList.forEach(p => { %>
+                        <option value="<%= p.id %>"><%= p.nama %> (<%= p.no_hp %>)</option>
+                      <% }); %>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Pilih Layanan Laundry -->
+                <div class="mb-3">
+                  <label for="layanan_id" class="form-label">Pilih Layanan Laundry <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-tag"></i></span>
+                    <select class="form-select" id="layanan_id" name="layanan_id" required>
+                      <option value="" data-harga="0" data-estimasi="2">-- Pilih Jenis Layanan --</option>
+                      <% layananList.forEach(l => { %>
+                        <option 
+                          value="<%= l.id %>" 
+                          data-harga="<%= l.harga_per_kg %>" 
+                          data-estimasi="<%= l.estimasi_hari %>"
+                        >
+                          <%= l.nama_layanan %> - <%= formatRupiah(l.harga_per_kg) %>/kg (<%= l.estimasi_hari %> hari)
+                        </option>
+                      <% }); %>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Input Berat Cucian (Kg) -->
+                <div class="mb-3">
+                  <label for="berat" class="form-label">Berat Cucian (Kg) <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-speedometer2"></i></span>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      id="berat" 
+                      name="berat" 
+                      placeholder="Contoh: 3.5" 
+                      step="0.1" 
+                      min="0.1" 
+                      required
+                    >
+                    <span class="input-group-text bg-light">Kg</span>
+                  </div>
+                  <div class="form-text">Dapat menggunakan desimal (contoh: 2.5 atau 3.2 kg).</div>
+                </div>
+
+                <!-- Tanggal Masuk & Estimasi Selesai -->
+                <div class="row g-2 mb-3">
+                  <div class="col-12 col-sm-6">
+                    <label for="tanggal_masuk" class="form-label">Tanggal Masuk</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      id="tanggal_masuk" 
+                      name="tanggal_masuk" 
+                      value="<%= tanggalHariIni %>" 
+                      required
+                    >
+                  </div>
+                  <div class="col-12 col-sm-6">
+                    <label for="tanggal_estimasi" class="form-label">Estimasi Selesai</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      id="tanggal_estimasi" 
+                      name="tanggal_estimasi" 
+                      required
+                    >
+                  </div>
+                </div>
+
+                <!-- Status Pengerjaan Awal -->
+                <div class="mb-3">
+                  <label for="status_laundry" class="form-label">Status Awal Laundry</label>
+                  <select class="form-select" id="status_laundry" name="status_laundry">
+                    <option value="Menunggu" selected>Menunggu (Belum dicuci)</option>
+                    <option value="Diproses">Diproses (Sedang dicuci / disetrika)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Rincian Biaya & Pembayaran Langsung -->
+          <div class="col-12 col-md-5">
+            <div class="card border-0 shadow-sm mb-3">
+              <div class="card-header bg-transparent py-3">
+                <span class="fw-bold text-dark"><i class="bi bi-calculator me-2 text-primary"></i> Ringkasan Biaya</span>
+              </div>
+              <div class="card-body p-4">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Tarif Layanan:</span>
+                  <span class="fw-semibold text-dark" id="displayTarif">Rp 0 / kg</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Berat Cucian:</span>
+                  <span class="fw-semibold text-dark" id="displayBerat">0 kg</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="fw-bold fs-6 text-dark">Total Biaya:</span>
+                  <span class="fw-bold fs-4 text-primary" id="displayTotal">Rp 0</span>
+                </div>
+
+                <!-- Toggle Pembayaran Langsung -->
+                <div class="form-check form-switch p-3 bg-light rounded border mb-3">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="bayar_sekarang" name="bayar_sekarang" value="1">
+                  <label class="form-check-label fw-bold text-dark" for="bayar_sekarang">
+                    Bayar Langsung Sekarang?
+                  </label>
+                  <div class="small text-muted mt-1">Centang jika pelanggan langsung membayar lunas di muka.</div>
+                </div>
+
+                <!-- Form Box Pembayaran Tunai (Hidden jika belum dicentang) -->
+                <div id="boxPembayaran" class="d-none p-3 border rounded bg-white mb-3">
+                  <div class="mb-3">
+                    <label for="total_bayar" class="form-label">Jumlah Uang Diterima (Rp)</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light">Rp</span>
+                      <input 
+                        type="number" 
+                        class="form-control" 
+                        id="total_bayar" 
+                        name="total_bayar" 
+                        placeholder="0" 
+                        min="0"
+                      >
+                    </div>
+                  </div>
+
+                  <div class="p-2 rounded bg-light border text-center">
+                    <small class="text-muted d-block">Uang Kembalian:</small>
+                    <span class="fs-5 fw-bold text-success" id="displayKembalian">Rp 0</span>
+                  </div>
+                </div>
+
+                <!-- Tombol Simpan Transaksi -->
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                  <i class="bi bi-check2-circle me-1"></i> Simpan Transaksi
+                </button>
+                <a href="/transaksi" class="btn btn-light w-100 mt-2">Batal</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const layananSelect = document.getElementById('layanan_id');
+    const beratInput = document.getElementById('berat');
+    const tglMasukInput = document.getElementById('tanggal_masuk');
+    const tglEstimasiInput = document.getElementById('tanggal_estimasi');
+
+    const displayTarif = document.getElementById('displayTarif');
+    const displayBerat = document.getElementById('displayBerat');
+    const displayTotal = document.getElementById('displayTotal');
+
+    const switchBayar = document.getElementById('bayar_sekarang');
+    const boxPembayaran = document.getElementById('boxPembayaran');
+    const totalBayarInput = document.getElementById('total_bayar');
+    const displayKembalian = document.getElementById('displayKembalian');
+
+    let totalHarga = 0;
+
+    function hitungKalkulasi() {
+      const selectedOption = layananSelect.options[layananSelect.selectedIndex];
+      const harga = parseFloat(selectedOption?.getAttribute('data-harga') || 0);
+      const estimasiHari = parseInt(selectedOption?.getAttribute('data-estimasi') || 2, 10);
+      const berat = parseFloat(beratInput.value || 0);
+
+      totalHarga = Math.round(berat * harga);
+
+      // Tampilkan ke UI
+      displayTarif.textContent = 'Rp ' + Number(harga).toLocaleString('id-ID') + ' / kg';
+      displayBerat.textContent = (berat > 0 ? berat : 0) + ' kg';
+      displayTotal.textContent = 'Rp ' + Number(totalHarga).toLocaleString('id-ID');
+
+      // Update estimasi selesai otomatis
+      if (tglMasukInput.value) {
+        const masuk = new Date(tglMasukInput.value);
+        if (!isNaN(masuk.getTime())) {
+          masuk.setDate(masuk.getDate() + (estimasiHari || 2));
+          const y = masuk.getFullYear();
+          const m = String(masuk.getMonth() + 1).padStart(2, '0');
+          const d = String(masuk.getDate()).padStart(2, '0');
+          tglEstimasiInput.value = `${y}-${m}-${d}`;
+        }
+      }
+
+      hitungKembalian();
+    }
+
+    function hitungKembalian() {
+      if (!switchBayar.checked) return;
+      const bayar = parseFloat(totalBayarInput.value || 0);
+      const kembali = bayar - totalHarga;
+
+      if (kembali >= 0) {
+        displayKembalian.textContent = 'Rp ' + Number(kembali).toLocaleString('id-ID');
+        displayKembalian.className = 'fs-5 fw-bold text-success';
+      } else {
+        displayKembalian.textContent = 'Kurang Rp ' + Number(Math.abs(kembali)).toLocaleString('id-ID');
+        displayKembalian.className = 'fs-5 fw-bold text-danger';
+      }
+    }
+
+    if (layananSelect) layananSelect.addEventListener('change', hitungKalkulasi);
+    if (beratInput) beratInput.addEventListener('input', hitungKalkulasi);
+    if (tglMasukInput) tglMasukInput.addEventListener('change', hitungKalkulasi);
+
+    if (switchBayar) {
+      switchBayar.addEventListener('change', function () {
+        if (this.checked) {
+          boxPembayaran.classList.remove('d-none');
+          totalBayarInput.setAttribute('required', 'required');
+          if (!totalBayarInput.value || totalBayarInput.value == 0) {
+            totalBayarInput.value = totalHarga;
+          }
+          hitungKembalian();
+        } else {
+          boxPembayaran.classList.add('d-none');
+          totalBayarInput.removeAttribute('required');
+        }
+      });
+    }
+
+    if (totalBayarInput) {
+      totalBayarInput.addEventListener('input', hitungKembalian);
+    }
+
+    // Jalankan kalkulasi awal jika ada value
+    hitungKalkulasi();
+  });
+</script>

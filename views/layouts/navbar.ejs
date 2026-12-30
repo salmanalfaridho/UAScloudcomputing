@@ -1,0 +1,45 @@
+<header class="top-navbar">
+  <div class="d-flex align-items-center gap-3">
+    <!-- Tombol Toggle Sidebar Mobile -->
+    <button class="btn-sidebar-toggle d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle Sidebar">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+    
+    <!-- Judul Header Ringkas -->
+    <div class="d-none d-sm-block">
+      <h6 class="mb-0 fw-bold text-dark">Sistem Informasi Pengelolaan Data Laundry</h6>
+      <small class="text-muted">Kelola operasional laundry lebih rapi, cepat, dan transparan</small>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3">
+    <!-- User Profile Dropdown / Info -->
+    <% if (user) { %>
+      <div class="dropdown">
+        <button class="btn btn-light d-flex align-items-center gap-2 border px-2 py-1 rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <div class="user-avatar">
+            <%= user.nama ? user.nama.charAt(0).toUpperCase() : 'A' %>
+          </div>
+          <div class="text-start d-none d-md-block pe-2">
+            <span class="d-block fw-semibold text-dark" style="font-size: 0.85rem; line-height: 1.2;"><%= user.nama %></span>
+            <small class="text-muted" style="font-size: 0.72rem;">@<%= user.username %></small>
+          </div>
+          <i class="bi bi-chevron-down text-muted" style="font-size: 0.75rem;"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-2">
+          <li class="px-3 py-1">
+            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.68rem;">Masuk sebagai:</small>
+            <div class="fw-semibold text-dark"><%= user.nama %></div>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item text-danger d-flex align-items-center gap-2" href="/logout" onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?');">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</header>
+

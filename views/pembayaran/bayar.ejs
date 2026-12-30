@@ -1,0 +1,151 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="fw-bold mb-1">Proses Pembayaran Kasir</h4>
+        <p class="text-muted small mb-0">Input pembayaran uang masuk untuk pelunasan tagihan laundry</p>
+      </div>
+      <a href="/pembayaran" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Kembali
+      </a>
+    </div>
+
+    <!-- Card Ringkasan Transaksi -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent py-3">
+        <span class="fw-bold text-dark"><i class="bi bi-receipt me-2 text-primary"></i> Data Tagihan Transaksi</span>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <small class="text-muted d-block">Kode Transaksi:</small>
+            <span class="fw-bold text-primary"><%= transaksi.kode_transaksi %></span>
+          </div>
+          <div class="col-6 text-end">
+            <small class="text-muted d-block">Tanggal Masuk:</small>
+            <span><%= formatTanggal(transaksi.tanggal_masuk) %></span>
+          </div>
+          <div class="col-6">
+            <small class="text-muted d-block">Nama Pelanggan:</small>
+            <span class="fw-bold text-dark"><%= transaksi.nama_pelanggan %></span><br>
+            <small class="text-muted"><%= transaksi.no_hp %></small>
+          </div>
+          <div class="col-6 text-end">
+            <small class="text-muted d-block">Layanan & Berat:</small>
+            <span><%= transaksi.nama_layanan %></span><br>
+            <span class="badge bg-light text-dark border"><%= transaksi.berat %> kg</span>
+          </div>
+        </div>
+
+        <div class="p-3 bg-light rounded text-center border">
+          <small class="text-muted d-block mb-1">TOTAL TAGIHAN LAUNDRY</small>
+          <h2 class="fw-bold text-primary mb-0" id="tagihanDisplay"><%= formatRupiah(transaksi.total_harga) %></h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Pembayaran Kasir -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent py-3">
+        <span class="fw-bold text-dark"><i class="bi bi-wallet2 me-2 text-primary"></i> Pembayaran Tunai</span>
+      </div>
+      <div class="card-body p-4">
+        <form action="/pembayaran/bayar/<%= transaksi.id %>" method="POST" id="formBayar">
+          <!-- Input Nominal Diterima -->
+          <div class="mb-3">
+            <label for="total_bayar" class="form-label">Nominal Uang Diterima (Rp) <span class="text-danger">*</span></label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-light fw-bold text-dark">Rp</span>
+              <input 
+                type="number" 
+                class="form-control fw-bold fs-4 text-dark" 
+                id="total_bayar" 
+                name="total_bayar" 
+                placeholder="0" 
+                min="<%= transaksi.total_harga %>"
+                step="500"
+                required
+                autofocus
+              >
+            </div>
+            <div class="form-text">Masukkan jumlah uang yang dibayarkan oleh pelanggan.</div>
+          </div>
+
+          <!-- Tombol Cepat Pecahan Uang (Quick Cash Buttons) -->
+          <div class="mb-3">
+            <small class="text-muted d-block mb-2">Tombol Cepat Pecahan:</small>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm quick-cash" data-val="<%= transaksi.total_harga %>">
+                Uang Pas (<%= formatRupiah(transaksi.total_harga) %>)
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm quick-cash" data-val="20000">Rp 20.000</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm quick-cash" data-val="50000">Rp 50.000</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm quick-cash" data-val="100000">Rp 100.000</button>
+            </div>
+          </div>
+
+          <!-- Box Kembalian -->
+          <div class="p-3 rounded bg-light border text-center mb-4">
+            <small class="text-muted d-block mb-1">Uang Kembalian:</small>
+            <h3 class="fw-bold text-success mb-0" id="kembalianDisplay">Rp 0</h3>
+          </div>
+
+          <!-- Tombol Simpan -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg fw-bold" id="btnSubmitBayar">
+              <i class="bi bi-check2-circle me-1"></i> Simpan Pembayaran Lunas
+            </button>
+            <a href="/pembayaran" class="btn btn-light">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const totalHarga = <%= parseFloat(transaksi.total_harga) %>;
+    const inputBayar = document.getElementById('total_bayar');
+    const displayKembalian = document.getElementById('kembalianDisplay');
+    const btnSubmit = document.getElementById('btnSubmitBayar');
+    const quickButtons = document.querySelectorAll('.quick-cash');
+
+    function hitungKembalian() {
+      const bayar = parseFloat(inputBayar.value || 0);
+      const kembali = bayar - totalHarga;
+
+      if (bayar <= 0) {
+        displayKembalian.textContent = 'Rp 0';
+        displayKembalian.className = 'fw-bold text-muted mb-0';
+        btnSubmit.disabled = false;
+        return;
+      }
+
+      if (kembali >= 0) {
+        displayKembalian.textContent = 'Rp ' + Number(kembali).toLocaleString('id-ID');
+        displayKembalian.className = 'fw-bold text-success mb-0';
+        btnSubmit.disabled = false;
+      } else {
+        const kurang = Math.abs(kembali);
+        displayKembalian.textContent = 'Kurang Rp ' + Number(kurang).toLocaleString('id-ID');
+        displayKembalian.className = 'fw-bold text-danger mb-0';
+        btnSubmit.disabled = true;
+      }
+    }
+
+    inputBayar.addEventListener('input', hitungKembalian);
+
+    quickButtons.forEach(btn => {
+      btn.addEventListener('click', function () {
+        inputBayar.value = this.getAttribute('data-val');
+        hitungKembalian();
+        inputBayar.focus();
+      });
+    });
+
+    // Inisialisasi awal
+    inputBayar.value = totalHarga;
+    hitungKembalian();
+  });
+</script>

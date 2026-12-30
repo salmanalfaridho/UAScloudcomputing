@@ -1,0 +1,87 @@
+<aside id="sidebar">
+  <!-- Brand Logo & Nama Sistem -->
+  <a href="/dashboard" class="sidebar-brand">
+    <i class="bi bi-droplet-half"></i>
+    <div>
+      <span>LAUNDRY PRO</span>
+      <small>Sistem Informasi</small>
+    </div>
+  </a>
+
+  <!-- Menu Navigasi -->
+  <ul class="sidebar-nav">
+    <li class="nav-section-title">Menu Utama</li>
+
+    <!-- 1. Dashboard -->
+    <li class="nav-item">
+      <a href="/dashboard" class="nav-link <%= currentPath === '/dashboard' || currentPath === '/' ? 'active' : '' %>">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+
+    <!-- 2. Data Pelanggan -->
+    <li class="nav-item">
+      <a href="/pelanggan" class="nav-link <%= currentPath.startsWith('/pelanggan') ? 'active' : '' %>">
+        <i class="bi bi-people-fill"></i>
+        <span>Data Pelanggan</span>
+      </a>
+    </li>
+
+    <!-- 3. Data Layanan -->
+    <li class="nav-item">
+      <a href="/layanan" class="nav-link <%= currentPath.startsWith('/layanan') ? 'active' : '' %>">
+        <i class="bi bi-tag-fill"></i>
+        <span>Data Layanan</span>
+      </a>
+    </li>
+
+    <li class="nav-section-title">Operasional & Kasir</li>
+
+    <!-- 4. Transaksi Laundry -->
+    <li class="nav-item">
+      <a href="/transaksi" class="nav-link <%= currentPath.startsWith('/transaksi') ? 'active' : '' %>">
+        <i class="bi bi-receipt"></i>
+        <span>Transaksi Laundry</span>
+      </a>
+    </li>
+
+    <!-- 5. Pembayaran -->
+    <li class="nav-item">
+      <a href="/pembayaran" class="nav-link <%= currentPath.startsWith('/pembayaran') ? 'active' : '' %>">
+        <i class="bi bi-cash-stack"></i>
+        <span>Pembayaran</span>
+      </a>
+    </li>
+
+    <li class="nav-section-title">Rekapitulasi</li>
+
+    <!-- 6. Laporan -->
+    <li class="nav-item">
+      <a href="/laporan" class="nav-link <%= currentPath.startsWith('/laporan') ? 'active' : '' %>">
+        <i class="bi bi-file-earmark-bar-graph-fill"></i>
+        <span>Laporan</span>
+      </a>
+    </li>
+
+    <li class="nav-section-title">Akun</li>
+
+    <!-- 7. Logout -->
+    <li class="nav-item">
+      <a href="/logout" class="nav-link text-danger" onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?');">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </a>
+    </li>
+  </ul>
+
+  <!-- Footer Sidebar -->
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-shield-check text-success"></i>
+      <span>Mode Admin Aktif</span>
+    </div>
+  </div>
+</aside>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+

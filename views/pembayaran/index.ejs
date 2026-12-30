@@ -1,0 +1,127 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h4 class="fw-bold mb-1">Data Pembayaran Transaksi</h4>
+    <p class="text-muted small mb-0">Kelola status pelunasan kasir dan riwayat penerimaan kas laundry</p>
+  </div>
+</div>
+
+<!-- Filter Pembayaran -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-3">
+    <form action="/pembayaran" method="GET" class="row g-2 align-items-center">
+      <div class="col-12 col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input 
+            type="text" 
+            name="search" 
+            class="form-control" 
+            placeholder="Cari kode transaksi atau nama pelanggan..." 
+            value="<%= typeof search !== 'undefined' ? search : '' %>"
+          >
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <select name="filter" class="form-select">
+          <option value="semua" <%= typeof filter !== 'undefined' && filter === 'semua' ? 'selected' : '' %>>Semua Status Pembayaran</option>
+          <option value="belum_lunas" <%= typeof filter !== 'undefined' && filter === 'belum_lunas' ? 'selected' : '' %>>Hanya Belum Lunas</option>
+          <option value="lunas" <%= typeof filter !== 'undefined' && filter === 'lunas' ? 'selected' : '' %>>Hanya Lunas</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-filter me-1"></i> Terapkan
+        </button>
+        <a href="/pembayaran" class="btn btn-outline-secondary" title="Reset Filter">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel Pembayaran -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+    <span class="fw-bold text-dark"><i class="bi bi-cash-coin me-2 text-primary"></i> Daftar Status Kasir Pembayaran</span>
+    <span class="text-muted small">Total: <strong><%= pembayaranList.length %></strong> data</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Kode Transaksi</th>
+            <th>Pelanggan</th>
+            <th>Layanan</th>
+            <th>Total Tagihan</th>
+            <th>Nominal Dibayar</th>
+            <th>Kembalian</th>
+            <th>Waktu Bayar</th>
+            <th>Status</th>
+            <th class="text-center" style="width: 140px;">Aksi Kasir</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (pembayaranList && pembayaranList.length > 0) { %>
+            <% pembayaranList.forEach(p => { %>
+              <tr>
+                <td>
+                  <a href="/transaksi/detail/<%= p.id %>" class="fw-bold text-primary text-decoration-none">
+                    <%= p.kode_transaksi %>
+                  </a><br>
+                  <small class="text-muted"><%= formatTanggal(p.tanggal_masuk) %></small>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark"><%= p.nama_pelanggan %></div>
+                  <small class="text-muted"><%= p.no_hp %></small>
+                </td>
+                <td><%= p.nama_layanan %> (<%= p.berat %> kg)</td>
+                <td>
+                  <span class="fw-bold text-dark"><%= formatRupiah(p.total_harga) %></span>
+                </td>
+                <td>
+                  <%= p.total_bayar ? formatRupiah(p.total_bayar) : '<span class="text-muted">-</span>' %>
+                </td>
+                <td>
+                  <%= p.kembalian !== null && p.kembalian !== undefined ? formatRupiah(p.kembalian) : '<span class="text-muted">-</span>' %>
+                </td>
+                <td>
+                  <small class="text-muted"><%= p.tanggal_bayar ? formatTanggal(p.tanggal_bayar) : 'Belum Bayar' %></small>
+                </td>
+                <td>
+                  <% if (p.status_pembayaran === 'Lunas') { %>
+                    <span class="badge badge-lunas"><i class="bi bi-check-circle-fill me-1"></i> Lunas</span>
+                  <% } else { %>
+                    <span class="badge badge-belum-lunas"><i class="bi bi-hourglass me-1"></i> Belum Lunas</span>
+                  <% } %>
+                </td>
+                <td class="text-center">
+                  <% if (p.status_pembayaran !== 'Lunas') { %>
+                    <a href="/pembayaran/bayar/<%= p.id %>" class="btn btn-success btn-sm w-100">
+                      <i class="bi bi-cash me-1"></i> Bayar
+                    </a>
+                  <% } else { %>
+                    <a href="/transaksi/invoice/<%= p.id %>" target="_blank" class="btn btn-outline-secondary btn-sm w-100">
+                      <i class="bi bi-printer me-1"></i> Struk
+                    </a>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="9" class="text-center py-5 text-muted">
+                <i class="bi bi-cash-stack fs-2 d-block mb-2 text-muted"></i>
+                Tidak ada data pembayaran yang sesuai dengan kriteria filter.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

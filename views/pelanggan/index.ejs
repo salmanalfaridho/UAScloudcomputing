@@ -1,0 +1,102 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h4 class="fw-bold mb-1">Data Pelanggan</h4>
+    <p class="text-muted small mb-0">Kelola informasi data pelanggan usaha laundry Anda</p>
+  </div>
+  <a href="/pelanggan/tambah" class="btn btn-primary">
+    <i class="bi bi-person-plus-fill me-1"></i> Tambah Pelanggan
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-transparent py-3">
+    <!-- Form Pencarian Pelanggan -->
+    <form action="/pelanggan" method="GET" class="row g-2 align-items-center">
+      <div class="col-12 col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input 
+            type="text" 
+            name="search" 
+            class="form-control" 
+            placeholder="Cari berdasarkan nama atau no telepon..." 
+            value="<%= typeof search !== 'undefined' ? search : '' %>"
+          >
+          <button type="submit" class="btn btn-primary">Cari</button>
+          <% if (typeof search !== 'undefined' && search) { %>
+            <a href="/pelanggan" class="btn btn-outline-secondary" title="Reset Pencarian">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-12 col-md-7 text-md-end text-muted small">
+        Total: <strong><%= pelangganList.length %></strong> pelanggan
+      </div>
+    </form>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 60px;" class="text-center">No</th>
+            <th>Nama Pelanggan</th>
+            <th>Nomor Telepon (WhatsApp)</th>
+            <th>Alamat</th>
+            <th>Terdaftar Sejak</th>
+            <th class="text-center" style="width: 150px;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (pelangganList && pelangganList.length > 0) { %>
+            <% pelangganList.forEach((p, index) => { %>
+              <tr>
+                <td class="text-center text-muted"><%= index + 1 %></td>
+                <td>
+                  <div class="fw-bold text-dark"><%= p.nama %></div>
+                  <small class="text-muted">ID: #PEL-<%= String(p.id).padStart(4, '0') %></small>
+                </td>
+                <td>
+                  <a href="https://wa.me/<%= p.no_hp.replace(/^0/, '62').replace(/[^0-9]/g, '') %>" target="_blank" class="text-decoration-none text-success fw-medium">
+                    <i class="bi bi-whatsapp me-1"></i> <%= p.no_hp %>
+                  </a>
+                </td>
+                <td>
+                  <%= p.alamat ? p.alamat : '<span class="text-muted fst-italic">Tidak ada alamat</span>' %>
+                </td>
+                <td>
+                  <small class="text-muted"><%= formatTanggal(p.created_at) %></small>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <a href="/pelanggan/edit/<%= p.id %>" class="btn btn-outline-warning" title="Edit Data">
+                      <i class="bi bi-pencil-square"></i>
+                    </a>
+                    <button 
+                      type="button" 
+                      class="btn btn-outline-danger" 
+                      title="Hapus Data"
+                      onclick="confirmDelete('/pelanggan/hapus/<%= p.id %>', 'Pelanggan: <%= p.nama %>')"
+                    >
+                      <i class="bi bi-trash-fill"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <i class="bi bi-people fs-2 d-block mb-2 text-muted"></i>
+                <%= typeof search !== 'undefined' && search ? 'Tidak ada data pelanggan yang cocok dengan pencarian Anda.' : 'Belum ada data pelanggan yang tersimpan.' %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

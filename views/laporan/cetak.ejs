@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      padding: 20px;
+    }
+    .kop-surat {
+      border-bottom: 3px double #000;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .kop-surat h2 {
+      font-weight: 800;
+      margin-bottom: 2px;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+    .kop-surat p {
+      margin-bottom: 0;
+      font-size: 11px;
+      color: #333;
+    }
+    .table th {
+      background-color: #f2f2f2 !important;
+      font-weight: bold;
+      border: 1px solid #000 !important;
+      text-align: center;
+      padding: 6px;
+    }
+    .table td {
+      border: 1px solid #000 !important;
+      padding: 6px;
+      vertical-align: middle;
+    }
+    .summary-box {
+      border: 1px solid #000;
+      padding: 10px 15px;
+      margin-bottom: 20px;
+      background-color: #fafafa;
+    }
+    .signature-section {
+      margin-top: 40px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .signature-box {
+      width: 250px;
+      text-align: center;
+    }
+    .signature-space {
+      height: 70px;
+    }
+    @media print {
+      body {
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 15mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Print Buttons (Hidden during actual print) -->
+  <div class="no-print text-center mb-4">
+    <div class="d-inline-flex gap-2 p-2 bg-light border rounded shadow-sm">
+      <button onclick="window.print()" class="btn btn-primary btn-sm px-4">
+        <i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF
+      </button>
+      <button onclick="window.close()" class="btn btn-secondary btn-sm px-3">
+        <i class="bi bi-x-circle me-1"></i> Tutup Jendela
+      </button>
+    </div>
+  </div>
+
+  <!-- Kop Laporan Laundry -->
+  <div class="kop-surat">
+    <h2>LAUNDRY PRO MANAGEMENT</h2>
+    <p>Layanan Profesional Laundry Kiloan & Satuan Bersih, Rapi, Wangi</p>
+    <p>Jl. Kampus Merdeka No. 45, Telp: 0812-3456-7890 | Email: info@laundrypro.com</p>
+  </div>
+
+  <!-- Judul Dokumen & Periode -->
+  <div class="text-center mb-3">
+    <h5 class="fw-bold text-uppercase mb-1" style="text-decoration: underline;">LAPORAN TRANSAKSI & PENDAPATAN LAUNDRY</h5>
+    <div class="small">
+      Periode: <strong><%= formatTanggal(tanggalMulai) %></strong> s.d. <strong><%= formatTanggal(tanggalAkhir) %></strong>
+      &nbsp;|&nbsp; Status Laundry: <strong><%= statusLaundry %></strong>
+      &nbsp;|&nbsp; Status Pembayaran: <strong><%= statusPembayaran %></strong>
+    </div>
+  </div>
+
+  <!-- Ringkasan Akumulasi Laporan -->
+  <div class="summary-box">
+    <div class="row text-center">
+      <div class="col-4">
+        <span class="small text-muted d-block">Total Transaksi:</span>
+        <strong class="fs-6"><%= summary.totalTransaksi %> Pesanan</strong>
+      </div>
+      <div class="col-4 border-start border-end">
+        <span class="small text-muted d-block">Total Berat Cucian:</span>
+        <strong class="fs-6"><%= summary.totalBerat %> Kilogram</strong>
+      </div>
+      <div class="col-4">
+        <span class="small text-muted d-block">Total Pendapatan Lunas:</span>
+        <strong class="fs-6 text-dark"><%= formatRupiah(summary.totalPendapatan) %></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Data Transaksi -->
+  <table class="table table-bordered mb-4">
+    <thead>
+      <tr>
+        <th style="width: 35px;">No</th>
+        <th>Kode Trx</th>
+        <th>Tanggal</th>
+        <th>Nama Pelanggan</th>
+        <th>Layanan</th>
+        <th style="width: 70px;">Berat</th>
+        <th>Total Harga</th>
+        <th>Status Laundry</th>
+        <th>Status Bayar</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (transaksiList && transaksiList.length > 0) { %>
+        <% transaksiList.forEach((t, index) => { %>
+          <tr>
+            <td class="text-center"><%= index + 1 %></td>
+            <td class="fw-bold"><%= t.kode_transaksi %></td>
+            <td><%= formatTanggal(t.tanggal_masuk) %></td>
+            <td><%= t.nama_pelanggan %></td>
+            <td><%= t.nama_layanan %></td>
+            <td class="text-center"><%= t.berat %> kg</td>
+            <td class="text-end fw-bold"><%= formatRupiah(t.total_harga) %></td>
+            <td class="text-center"><%= t.status_laundry %></td>
+            <td class="text-center fw-bold"><%= t.status_pembayaran %></td>
+          </tr>
+        <% }); %>
+      <% } else { %>
+        <tr>
+          <td colspan="9" class="text-center py-4 text-muted">
+            Tidak ada transaksi pada periode yang dipilih.
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+    <% if (transaksiList && transaksiList.length > 0) { %>
+      <tfoot>
+        <tr class="fw-bold bg-light">
+          <td colspan="5" class="text-end">TOTAL KESELURUHAN:</td>
+          <td class="text-center"><%= summary.totalBerat %> kg</td>
+          <td class="text-end"><%= formatRupiah(summary.totalPendapatan) %></td>
+          <td colspan="2" class="text-center">Lunas</td>
+        </tr>
+      </tfoot>
+    <% } %>
+  </table>
+
+  <!-- Tanda Tangan & Pengesahan -->
+  <div class="signature-section">
+    <div class="signature-box">
+      <div class="mb-1">Dicetak pada: <%= tanggalCetak %></div>
+      <div class="fw-bold">Pemilik / Manajer Operasional,</div>
+      <div class="signature-space"></div>
+      <div class="fw-bold" style="text-decoration: underline;">( Administrator Laundry )</div>
+      <small class="text-muted">Laundry Pro Management</small>
+    </div>
+  </div>
+
+  <script>
+    // Buka dialog print secara otomatis setelah halaman selesai dimuat jika dibuka di tab baru
+    window.addEventListener('DOMContentLoaded', () => {
+      // Small delay to ensure styles are rendered
+      setTimeout(() => {
+        window.print();
+      }, 500);
+    });
+  </script>
+</body>
+</html>
+

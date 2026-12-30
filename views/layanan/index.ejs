@@ -1,0 +1,80 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h4 class="fw-bold mb-1">Data Layanan Laundry</h4>
+    <p class="text-muted small mb-0">Kelola paket tarif dan estimasi waktu pengerjaan laundry</p>
+  </div>
+  <a href="/layanan/tambah" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i> Tambah Layanan Baru
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-bold text-dark"><i class="bi bi-tag-fill me-2 text-primary"></i> Daftar Layanan Aktif</span>
+        <span class="text-muted small">Total: <strong><%= layananList.length %></strong> Jenis Layanan</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 70px;" class="text-center">No</th>
+                <th>Nama Layanan</th>
+                <th>Tarif / Harga per Kg</th>
+                <th>Estimasi Pengerjaan</th>
+                <th class="text-center" style="width: 150px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (layananList && layananList.length > 0) { %>
+                <% layananList.forEach((l, index) => { %>
+                  <tr>
+                    <td class="text-center text-muted"><%= index + 1 %></td>
+                    <td>
+                      <div class="fw-bold text-dark fs-6"><%= l.nama_layanan %></div>
+                      <small class="text-muted">Kode: #SRV-<%= l.id %></small>
+                    </td>
+                    <td>
+                      <span class="fw-bold text-primary fs-6"><%= formatRupiah(l.harga_per_kg) %></span>
+                      <small class="text-muted">/ kg</small>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">
+                        <i class="bi bi-clock-history me-1 text-primary"></i> <%= l.estimasi_hari %> Hari Kerja
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm">
+                        <a href="/layanan/edit/<%= l.id %>" class="btn btn-outline-warning" title="Edit Layanan">
+                          <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <button 
+                          type="button" 
+                          class="btn btn-outline-danger" 
+                          title="Hapus Layanan"
+                          onclick="confirmDelete('/layanan/hapus/<%= l.id %>', 'Layanan: <%= l.nama_layanan %>')"
+                        >
+                          <i class="bi bi-trash-fill"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }); %>
+              <% } else { %>
+                <tr>
+                  <td colspan="5" class="text-center py-5 text-muted">
+                    <i class="bi bi-tags fs-2 d-block mb-2 text-muted"></i>
+                    Belum ada data paket layanan yang tersedia.
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

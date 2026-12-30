@@ -1,0 +1,45 @@
+name: Node.js CI - Laundry App
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build & Validate (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [ 20.x, 22.x ]
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Setup Environment File
+        run: cp .env.example .env
+
+      - name: Automated Smoke & Syntax Test
+        run: node scripts/smoke-test.js
+
+      - name: Validate EJS Views
+        run: node scripts/verify-views.js
+
+      - name: Run Unit / Application Tests
+        run: npm test

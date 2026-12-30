@@ -1,0 +1,536 @@
+/* ========================================================
+   SISTEM INFORMASI PENGELOLAAN DATA LAUNDRY
+   Custom Stylesheet (Bootstrap 5 Enhancements)
+   ======================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary-color: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --secondary-color: #64748b;
+  --sidebar-bg: #0f172a;
+  --sidebar-hover: #1e293b;
+  --sidebar-active: #2563eb;
+  --body-bg: #f8fafc;
+  --card-border: #e2e8f0;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--body-bg);
+  color: var(--text-main);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* ----------------------------------------------------
+   LAYOUT WRAPPER
+---------------------------------------------------- */
+#wrapper {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ----------------------------------------------------
+   SIDEBAR
+---------------------------------------------------- */
+#sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--sidebar-bg);
+  color: #fff;
+  transition: all 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  z-index: 1050;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+}
+
+#sidebar .sidebar-brand {
+  padding: 1.5rem 1.25rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#sidebar .sidebar-brand i {
+  font-size: 1.6rem;
+  color: #38bdf8;
+}
+
+#sidebar .sidebar-brand small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+#sidebar .sidebar-nav {
+  padding: 1rem 0.75rem;
+  list-style: none;
+  margin: 0;
+  flex-grow: 1;
+}
+
+#sidebar .nav-section-title {
+  padding: 0.75rem 0.75rem 0.25rem 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#sidebar .nav-item {
+  margin-bottom: 4px;
+}
+
+#sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.65rem 0.85rem;
+  color: #94a3b8;
+  font-weight: 500;
+  font-size: 0.92rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+#sidebar .nav-link i {
+  font-size: 1.15rem;
+  width: 22px;
+  text-align: center;
+}
+
+#sidebar .nav-link:hover {
+  color: #ffffff;
+  background-color: var(--sidebar-hover);
+}
+
+#sidebar .nav-link.active {
+  color: #ffffff;
+  background-color: var(--sidebar-active);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+#sidebar .nav-link.text-danger:hover {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171 !important;
+}
+
+#sidebar .sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* ----------------------------------------------------
+   MAIN CONTENT AREA
+---------------------------------------------------- */
+#content-wrapper {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--body-bg);
+}
+
+/* ----------------------------------------------------
+   NAVBAR
+---------------------------------------------------- */
+.top-navbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--card-border);
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+}
+
+.top-navbar .btn-sidebar-toggle {
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  color: var(--text-main);
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.top-navbar .btn-sidebar-toggle:hover {
+  background-color: #f1f5f9;
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: 1px solid #bfdbfe;
+}
+
+/* ----------------------------------------------------
+   PAGE CONTAINER & CARDS
+---------------------------------------------------- */
+.page-container {
+  padding: 1.75rem;
+  flex-grow: 1;
+}
+
+.card {
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background-color: #ffffff;
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--card-border);
+  padding: 1.1rem 1.35rem;
+  font-weight: 600;
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+}
+
+.card-body {
+  padding: 1.35rem;
+}
+
+/* ----------------------------------------------------
+   STATISTIC CARDS (DASHBOARD)
+---------------------------------------------------- */
+.stat-card {
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid var(--card-border);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+}
+
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.stat-info .stat-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.stat-info .stat-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0;
+  line-height: 1.2;
+}
+
+/* Variasi Warna Stat Card */
+.stat-blue .stat-icon {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+.stat-green .stat-icon {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+.stat-yellow .stat-icon {
+  background-color: #fefce8;
+  color: #ca8a04;
+}
+.stat-cyan .stat-icon {
+  background-color: #ecfeff;
+  color: #0891b2;
+}
+.stat-purple .stat-icon {
+  background-color: #faf5ff;
+  color: #9333ea;
+}
+
+/* ----------------------------------------------------
+   TABLES & BADGES
+---------------------------------------------------- */
+.table {
+  vertical-align: middle;
+  font-size: 0.92rem;
+  margin-bottom: 0;
+}
+
+.table th {
+  font-weight: 600;
+  color: #475569;
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--card-border);
+  padding: 0.85rem 1rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.badge {
+  font-weight: 600;
+  padding: 0.45em 0.75em;
+  border-radius: 6px;
+  font-size: 0.75rem;
+}
+
+.badge-menunggu {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.badge-diproses {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-selesai {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-diambil {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.badge-lunas {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-belum-lunas {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* ----------------------------------------------------
+   BUTTONS & FORMS
+---------------------------------------------------- */
+.btn {
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.48rem 0.95rem;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.btn-sm {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #334155;
+  margin-bottom: 0.35rem;
+}
+
+.form-control, .form-select {
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.92rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* ----------------------------------------------------
+   AUTH (LOGIN) PAGE
+---------------------------------------------------- */
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  border: none;
+}
+
+.auth-header {
+  background: #f8fafc;
+  padding: 2.2rem 2rem 1.5rem 2rem;
+  text-align: center;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.auth-header .auth-icon {
+  width: 60px;
+  height: 60px;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #bfdbfe;
+}
+
+.auth-body {
+  padding: 2rem;
+}
+
+/* ----------------------------------------------------
+   FOOTER
+---------------------------------------------------- */
+.main-footer {
+  background: #ffffff;
+  border-top: 1px solid var(--card-border);
+  padding: 1rem 1.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ----------------------------------------------------
+   PRINT STYLES (INVOICE & LAPORAN)
+---------------------------------------------------- */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+  #sidebar, .top-navbar, .no-print, .btn, .main-footer {
+    display: none !important;
+  }
+  #wrapper {
+    display: block !important;
+  }
+  #content-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .page-container {
+    padding: 0 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .table {
+    border: 1px solid #000 !important;
+  }
+  .table th, .table td {
+    border: 1px solid #000 !important;
+  }
+}
+
+/* ----------------------------------------------------
+   RESPONSIVENESS
+---------------------------------------------------- */
+@media (max-width: 991.98px) {
+  #sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: -260px;
+  }
+  #sidebar.show {
+    left: 0;
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1045;
+  }
+  .sidebar-backdrop.show {
+    display: block;
+  }
+}
+
