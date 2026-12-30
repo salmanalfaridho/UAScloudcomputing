@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const fallback = require('../config/vercelFallback');
 
 // Menampilkan daftar transaksi
 exports.index = async (req, res) => {
@@ -7,6 +8,28 @@ exports.index = async (req, res) => {
   const statusPembayaran = req.query.status_pembayaran || '';
 
   try {
+    if (fallback.isVercelWithoutDb()) {
+      let transaksiList = fallback.transaksi;
+      if (search) {
+        const s = search.toLowerCase();
+        transaksiList = transaksiList.filter(
+          (t) =>
+            t.kode_transaksi.toLowerCase().includes(s) ||
+            t.nama_pelanggan.toLowerCase().includes(s) ||
+            t.no_hp.toLowerCase().includes(s)
+        );
+      }
+      if (statusLaundry) transaksiList = transaksiList.filter((t) => t.status_laundry === statusLaundry);
+      if (statusPembayaran) transaksiList = transaksiList.filter((t) => t.status_pembayaran === statusPembayaran);
+      return res.render('transaksi/index', {
+        title: 'Transaksi Laundry - Sistem Informasi Laundry',
+        currentPath: '/transaksi',
+        transaksiList,
+        search,
+        statusLaundry,
+        statusPembayaran
+      });
+    }
     let query = `
       SELECT 
         t.*,

@@ -1,10 +1,28 @@
 const db = require('../config/database');
+const fallback = require('../config/vercelFallback');
 
 // Menampilkan daftar pelanggan dengan fitur pencarian
 exports.index = async (req, res) => {
   const search = req.query.search ? req.query.search.trim() : '';
 
   try {
+    if (fallback.isVercelWithoutDb()) {
+      const s = search.toLowerCase();
+      const pelangganList = s
+        ? fallback.pelanggan.filter(
+            (p) =>
+              p.nama.toLowerCase().includes(s) ||
+              p.no_hp.toLowerCase().includes(s) ||
+              (p.alamat && p.alamat.toLowerCase().includes(s))
+          )
+        : fallback.pelanggan;
+      return res.render('pelanggan/index', {
+        title: 'Data Pelanggan - Sistem Informasi Laundry',
+        currentPath: '/pelanggan',
+        pelangganList,
+        search
+      });
+    }
     let query = 'SELECT * FROM pelanggan';
     let params = [];
 

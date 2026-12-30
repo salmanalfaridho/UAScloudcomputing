@@ -1,5 +1,6 @@
 const db = require('../config/database');
 const bcrypt = require('bcryptjs');
+const { isVercelWithoutDb } = require('../config/vercelFallback');
 
 // Menampilkan halaman login
 exports.getLogin = (req, res) => {
@@ -19,6 +20,27 @@ exports.postLogin = async (req, res) => {
   }
 
   try {
+    // Mode demo Vercel apabila MySQL cloud (DB_HOST) belum dikonfigurasi
+    if (isVercelWithoutDb()) {
+      const defaultAdminHash = '$2b$10$l7qhX14VbP7HowxZuHNGTe7qZ4OsZI9TL.aHE4SpSVbP0NLA6zRGG';
+      if (username.trim() !== 'admin') {
+        req.flash('error_msg', 'Username tidak ditemukan.');
+        return res.redirect('/login');
+      }
+      const isMatch = await bcrypt.compare(password, defaultAdminHash);
+      if (!isMatch) {
+        req.flash('error_msg', 'Password yang Anda masukkan salah.');
+        return res.redirect('/login');
+      }
+      req.session.user = {
+        id: 1,
+        username: 'admin',
+        nama: 'Administrator Laundry'
+      };
+      req.flash('success_msg', 'Selamat datang, Administrator Laundry!');
+      return res.redirect('/dashboard');
+    }
+
     const [rows] = await db.query('SELECT * FROM users WHERE username = ? LIMIT 1', [username.trim()]);
 
     if (rows.length === 0) {
@@ -52,11 +74,16 @@ exports.postLogin = async (req, res) => {
 
 // Memproses logout admin
 exports.logout = (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      console.error('Error saat logout:', err);
-    }
+  if (req.session && typeof req.session.destroy === 'function') {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('Error saat logout:', err);
+      }
+      res.redirect('/login');
+    });
+  } else {
+    req.session = null;
     res.redirect('/login');
-  });
+  }
 };
 

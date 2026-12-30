@@ -1,7 +1,27 @@
 const db = require('../config/database');
+const fallback = require('../config/vercelFallback');
 
 exports.getDashboard = async (req, res) => {
   try {
+    if (fallback.isVercelWithoutDb()) {
+      const trx = fallback.transaksi;
+      return res.render('dashboard/index', {
+        title: 'Dashboard - Sistem Informasi Laundry',
+        currentPath: '/dashboard',
+        stats: {
+          totalPelanggan: fallback.pelanggan.length,
+          totalTransaksi: trx.length,
+          transaksiMenunggu: trx.filter((t) => t.status_laundry === 'Menunggu').length,
+          transaksiDiproses: trx.filter((t) => t.status_laundry === 'Diproses').length,
+          transaksiSelesai: trx.filter((t) => t.status_laundry === 'Selesai').length,
+          transaksiDiambil: trx.filter((t) => t.status_laundry === 'Sudah Diambil').length,
+          totalPendapatan: trx
+            .filter((t) => t.status_pembayaran === 'Lunas')
+            .reduce((sum, t) => sum + t.total_harga, 0)
+        },
+        transaksiTerbaru: trx.slice(0, 5)
+      });
+    }
     // 1. Total Pelanggan
     const [[{ totalPelanggan }]] = await db.query('SELECT COUNT(*) AS totalPelanggan FROM pelanggan');
 

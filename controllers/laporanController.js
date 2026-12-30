@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const fallback = require('../config/vercelFallback');
 
 // Menampilkan halaman laporan transaksi dengan filter
 exports.index = async (req, res) => {
@@ -17,6 +18,38 @@ exports.index = async (req, res) => {
   const statusPembayaran = req.query.status_pembayaran || 'Semua';
 
   try {
+    if (fallback.isVercelWithoutDb()) {
+      let transaksiList = fallback.transaksi;
+      if (statusLaundry !== 'Semua' && statusLaundry !== '') {
+        transaksiList = transaksiList.filter((t) => t.status_laundry === statusLaundry);
+      }
+      if (statusPembayaran !== 'Semua' && statusPembayaran !== '') {
+        transaksiList = transaksiList.filter((t) => t.status_pembayaran === statusPembayaran);
+      }
+      const totalBerat = transaksiList.reduce((s, t) => s + t.berat, 0);
+      const totalPendapatan = transaksiList
+        .filter((t) => t.status_pembayaran === 'Lunas')
+        .reduce((s, t) => s + t.total_harga, 0);
+      const totalBelumLunas = transaksiList
+        .filter((t) => t.status_pembayaran !== 'Lunas')
+        .reduce((s, t) => s + t.total_harga, 0);
+      return res.render('laporan/index', {
+        title: 'Laporan Transaksi - Sistem Informasi Laundry',
+        currentPath: '/laporan',
+        transaksiList,
+        tanggalMulai,
+        tanggalAkhir,
+        statusLaundry,
+        statusPembayaran,
+        summary: {
+          totalTransaksi: transaksiList.length,
+          totalBerat: totalBerat.toFixed(2),
+          totalPendapatan,
+          totalBelumLunas
+        }
+      });
+    }
+
     let query = `
       SELECT 
         t.id,
@@ -108,6 +141,38 @@ exports.cetak = async (req, res) => {
   const statusPembayaran = status_pembayaran || 'Semua';
 
   try {
+    if (fallback.isVercelWithoutDb()) {
+      let transaksiList = fallback.transaksi;
+      if (statusLaundry !== 'Semua' && statusLaundry !== '') {
+        transaksiList = transaksiList.filter((t) => t.status_laundry === statusLaundry);
+      }
+      if (statusPembayaran !== 'Semua' && statusPembayaran !== '') {
+        transaksiList = transaksiList.filter((t) => t.status_pembayaran === statusPembayaran);
+      }
+      const totalBerat = transaksiList.reduce((s, t) => s + t.berat, 0);
+      const totalPendapatan = transaksiList
+        .filter((t) => t.status_pembayaran === 'Lunas')
+        .reduce((s, t) => s + t.total_harga, 0);
+      const totalBelumLunas = transaksiList
+        .filter((t) => t.status_pembayaran !== 'Lunas')
+        .reduce((s, t) => s + t.total_harga, 0);
+      return res.render('laporan/index', {
+        title: 'Laporan Transaksi - Sistem Informasi Laundry',
+        currentPath: '/laporan',
+        transaksiList,
+        tanggalMulai,
+        tanggalAkhir,
+        statusLaundry,
+        statusPembayaran,
+        summary: {
+          totalTransaksi: transaksiList.length,
+          totalBerat: totalBerat.toFixed(2),
+          totalPendapatan,
+          totalBelumLunas
+        }
+      });
+    }
+
     let query = `
       SELECT 
         t.id,

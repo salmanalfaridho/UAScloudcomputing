@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const expressLayouts = require('express-ejs-layouts');
 const session = require('express-session');
+const cookieSession = require('cookie-session');
 const flash = require('connect-flash');
 
 // Inisialisasi Express
@@ -24,17 +25,29 @@ app.set('layout', 'layouts/main');
 app.set('layout extractScripts', true);
 app.set('layout extractStyles', true);
 
-// Konfigurasi Express Session
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'laundry_super_secret_key_2026',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
+// Konfigurasi Session (gunakan cookie-session di Vercel agar stateless di serverless)
+const sessionSecret = process.env.SESSION_SECRET || 'laundry_super_secret_key_2026';
+if (process.env.VERCEL) {
+  app.set('trust proxy', 1);
+  app.use(
+    cookieSession({
+      name: 'laundry_session',
+      keys: [sessionSecret],
       maxAge: 1000 * 60 * 60 * 24 // 24 jam
-    }
-  })
-);
+    })
+  );
+} else {
+  app.use(
+    session({
+      secret: sessionSecret,
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        maxAge: 1000 * 60 * 60 * 24 // 24 jam
+      }
+    })
+  );
+}
 
 // Connect Flash
 app.use(flash());

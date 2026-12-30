@@ -1,8 +1,16 @@
 const db = require('../config/database');
+const fallback = require('../config/vercelFallback');
 
 // Menampilkan daftar layanan
 exports.index = async (req, res) => {
   try {
+    if (fallback.isVercelWithoutDb()) {
+      return res.render('layanan/index', {
+        title: 'Data Layanan - Sistem Informasi Laundry',
+        currentPath: '/layanan',
+        layananList: fallback.layanan
+      });
+    }
     const [layananList] = await db.query('SELECT * FROM layanan ORDER BY id ASC');
 
     res.render('layanan/index', {

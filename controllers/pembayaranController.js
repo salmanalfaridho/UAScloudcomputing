@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const fallback = require('../config/vercelFallback');
 
 // Menampilkan daftar status pembayaran transaksi
 exports.index = async (req, res) => {
@@ -6,6 +7,24 @@ exports.index = async (req, res) => {
   const search = req.query.search ? req.query.search.trim() : '';
 
   try {
+    if (fallback.isVercelWithoutDb()) {
+      let pembayaranList = fallback.transaksi;
+      if (filter === 'lunas') pembayaranList = pembayaranList.filter((p) => p.status_pembayaran === 'Lunas');
+      if (filter === 'belum_lunas') pembayaranList = pembayaranList.filter((p) => p.status_pembayaran === 'Belum Lunas');
+      if (search) {
+        const s = search.toLowerCase();
+        pembayaranList = pembayaranList.filter(
+          (p) => p.kode_transaksi.toLowerCase().includes(s) || p.nama_pelanggan.toLowerCase().includes(s)
+        );
+      }
+      return res.render('pembayaran/index', {
+        title: 'Data Pembayaran - Sistem Informasi Laundry',
+        currentPath: '/pembayaran',
+        pembayaranList,
+        filter,
+        search
+      });
+    }
     let query = `
       SELECT 
         t.id,
