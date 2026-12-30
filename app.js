@@ -108,11 +108,15 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`====================================================`);
-  console.log(`🚀 Aplikasi Laundry berjalan di http://localhost:${PORT}`);
-  console.log(`👤 Login Admin: http://localhost:${PORT}/login`);
-  console.log(`====================================================`);
-});
+// Start Server (hanya dijalankan secara lokal, bukan di environment serverless Vercel)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`====================================================`);
+    console.log(`🚀 Aplikasi Laundry berjalan di http://localhost:${PORT}`);
+    console.log(`👤 Login Admin: http://localhost:${PORT}/login`);
+    console.log(`====================================================`);
+  });
+}
+
+module.exports = app;
 
